@@ -1,9 +1,9 @@
+import Tabuleiro from "@/components/Board";
+import style from "@/style";
+import { Board, Player } from "@/types/types";
+import { verificaEmpate, verificarVencedor } from "@/utils/gameLogic";
 import { useState } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
-import Tabuleiro from "@/components/Board";
-import { verificarVencedor, verificaEmpate } from "@/utils/gameLogic";
-import { Board, Player } from "@/types/types";
-import style from "@/style";
 
 export default function Index() {
   const { width } = useWindowDimensions();
@@ -13,6 +13,7 @@ export default function Index() {
   const [jogadorAtual, setJogadorAtual] = useState<Player>("X");
   const [vencedor, setVencedor] = useState<Player | null>(null);
   const [empate, setEmpate] = useState(false);
+  const [placar, setPlacar] = useState({X: 0, O: 0,});
 
   function handlePress(indice: number) {
     if (tabuleiro[indice] || vencedor || empate) return;
@@ -26,6 +27,13 @@ export default function Index() {
     setTabuleiro(novoTabuleiro);
     setVencedor(novoVencedor);
     setEmpate(novoEmpate);
+
+    if (novoVencedor) {
+      setPlacar(prev => ({
+        ...prev,
+        [novoVencedor]: prev[novoVencedor] + 1
+      }));
+    }
 
     if (!novoVencedor && !novoEmpate) {
       setJogadorAtual(jogadorAtual === "X" ? "O" : "X");
@@ -47,6 +55,7 @@ export default function Index() {
 
   return (
     <View style={style.container}>
+      <Text>X: {placar.X} | O: {placar.O}</Text>
       <Text style={style.title}>Jogo da Velha</Text>
       <Text style={style.status}>{getMensagem()}</Text>
       <Tabuleiro
